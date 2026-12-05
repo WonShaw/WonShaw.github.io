@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>SiuTech</title>
+  <meta name="description" content="SiuTech: notes on tech, and side projects.">
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --text: #191b1f;
+      --body: #4b5058;
+      --muted: #868b94;
+      --border: #e6e6e2;
+      --accent: #2f5d50;
+      --accent-soft: #eaf1ee;
+      --radius: 18px;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", sans-serif;
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--body); font-family: var(--sans); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
+
+    /* Navigation */
+    .nav { position: sticky; top: 0; z-index: 10; background: rgba(250, 250, 248, 0.82); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px); border-bottom: 1px solid var(--border); }
+    .nav .wrap { display: flex; align-items: center; gap: 24px; height: 52px; }
+    .logo { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; font-size: 16px; letter-spacing: -0.01em; text-decoration: none; }
+    .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
+    .links a { color: var(--body); text-decoration: none; }
+    .links a:hover { color: var(--text); }
+    /* Language: a light track with a white thumb that slides to the language picked. */
+    .lang { position: relative; display: inline-flex; padding: 3px; border-radius: 999px; background: #efefea; }
+    .lang .thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: 0; border-radius: 999px; background: #ffffff; box-shadow: 0 1px 3px rgba(25, 27, 31, 0.12); transition: left 0.5s cubic-bezier(0.34, 1.4, 0.5, 1), width 0.5s cubic-bezier(0.34, 1.4, 0.5, 1); }
+    .lang button { position: relative; z-index: 1; padding: 4px 11px; font: inherit; font-size: 12px; color: var(--muted); background: none; border: 0; border-radius: 999px; cursor: pointer; transition: color 0.25s ease; }
+    .lang button[aria-pressed="true"] { color: var(--text); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lang .thumb { transition: none; }
+    }
+
+    /* Hero */
+    .hero { position: relative; overflow: hidden; padding: 96px 0 88px; background: radial-gradient(ellipse at 80% 0%, rgba(47, 93, 80, 0.10), transparent 60%), radial-gradient(ellipse at 0% 100%, rgba(95, 143, 127, 0.08), transparent 55%); border-bottom: 1px solid var(--border); }
+    .hero .wrap { position: relative; z-index: 1; }
+    /* Flowing lines behind the tagline, fading out towards it. */
+    .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 35%, #000 70%); mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.25) 35%, #000 70%); }
+    .hero h1 { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+    /* Sections and cards fade up as they come into view. */
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .reveal.shown { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .hero h1 { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+    .hero h1 { max-width: 920px; text-wrap: balance; margin: 0; color: var(--text); font-size: clamp(26px, 4.5vw, 40px); line-height: 1.15; letter-spacing: -0.02em; font-weight: 700; }
+
+    /* Sections */
+    section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+    .head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
+    .head h2 { margin: 0; color: var(--text); font-size: clamp(20px, 3vw, 24px); line-height: 1.2; letter-spacing: -0.02em; }
+    .head p { max-width: 420px; margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Writing */
+    .feature { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 22px 26px; background: linear-gradient(120deg, #3f6f61, #5d8f80); color: #e4efea; border-radius: var(--radius); text-decoration: none; }
+    .feature h3 { margin: 0 0 4px; color: #ffffff; font-size: 17px; }
+    .feature p { margin: 0; max-width: 560px; }
+    .feature .cta { flex: none; padding: 8px 16px; border-radius: 999px; background: #ffffff; color: var(--text); font-weight: 600; font-size: 14px; transition: transform 0.25s ease, background 0.25s ease, opacity 0.18s ease, filter 0.18s ease; }
+    .feature:hover .cta, .feature:focus-visible .cta { background: var(--accent-soft); transform: translateX(3px); }
+
+    /* On hover, an article being written: lines drawn one after another, and a blinking caret. */
+    .writing { position: absolute; top: 50%; right: 210px; width: 150px; transform: translateY(-50%); opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+    .writing i { display: block; height: 3px; margin: 7px 0; border-radius: 2px; background: rgba(255, 255, 255, 0.45); width: 0; }
+    .writing b { position: absolute; bottom: -3px; left: 0; width: 2px; height: 11px; border-radius: 1px; background: #ffffff; opacity: 0; }
+    .feature:hover .writing, .feature:focus-visible .writing { opacity: 1; }
+    .feature:hover .writing i, .feature:focus-visible .writing i { animation: write 0.6s ease-out forwards; }
+    .feature:hover .writing i:nth-child(1), .feature:focus-visible .writing i:nth-child(1) { --to: 150px; }
+    .feature:hover .writing i:nth-child(2), .feature:focus-visible .writing i:nth-child(2) { --to: 122px; animation-delay: 0.55s; }
+    .feature:hover .writing i:nth-child(3), .feature:focus-visible .writing i:nth-child(3) { --to: 84px; animation-delay: 1.1s; }
+    .feature:hover .writing b, .feature:focus-visible .writing b { animation: caret 0.6s ease-out 1.1s forwards, blink 1s steps(1) 1.7s infinite; }
+    @keyframes write { to { width: var(--to); } }
+    @keyframes caret { from { left: 0; opacity: 1; } to { left: 88px; opacity: 1; } }
+    /* Where the text would run into it. */
+    @media (max-width: 1000px) { .writing { display: none; } }
+    @keyframes blink { 0% { opacity: 1; left: 88px; } 50% { opacity: 0; left: 88px; } 100% { opacity: 1; left: 88px; } }
+
+    /* Side projects */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .product { display: flex; flex-direction: column; padding: 20px 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); color: inherit; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    .product:hover { border-color: #cfd8d3; box-shadow: 0 12px 32px rgba(25, 27, 31, 0.07); }
+    .product { position: relative; }
+    .product img { width: 44px; height: 44px; border-radius: 11px; }
+
+    /* Condroid: on hover, its icon fans out into copies of itself. */
+    .stack { position: relative; display: block; width: 44px; height: 44px; }
+    .stack img { position: absolute; inset: 0; }
+    .stack .copy { opacity: 0; transform-origin: 30% 100%; transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease; }
+    .product:hover .c1, .product:focus-visible .c1 { opacity: 0.8; transform: translateX(34px) rotate(5deg); }
+    .product:hover .c2, .product:focus-visible .c2 { opacity: 0.55; transform: translateX(68px) rotate(10deg); transition-delay: 0.06s; }
+    .product:hover .c3, .product:focus-visible .c3 { opacity: 0.3; transform: translateX(102px) rotate(15deg); transition-delay: 0.12s; }
+    .product:hover .copy, .product:focus-visible .copy { animation: bob 2.6s ease-in-out 0.6s infinite; }
+    .product:hover .c2, .product:focus-visible .c2 { animation-delay: 0.8s; }
+    .product:hover .c3, .product:focus-visible .c3 { animation-delay: 1s; }
+    @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
+
+    /* MacMiddleClick: on hover, fn goes down, the left button clicks, and the middle one lights up. */
+    .mmc { position: absolute; top: 18px; right: 22px; width: 124px; height: 64px; opacity: 0; transition: opacity 0.3s ease; }
+    .product:hover .mmc, .product:focus-visible .mmc { opacity: 1; }
+    .mmc .key rect { fill: #ffffff; stroke: #d6dae1; stroke-width: 1.2; }
+    .mmc .key text { font: 600 13px var(--sans); fill: #2b3446; text-anchor: middle; }
+    .mmc .plus { font: 500 16px var(--sans); fill: var(--muted); text-anchor: middle; }
+    .mmc .body { fill: #f4f2ee; stroke: #c9ccd3; stroke-width: 1.2; }
+    .mmc .split { stroke: #c9ccd3; stroke-width: 1.2; }
+    .mmc .left { fill: rgba(43, 52, 70, 0.16); opacity: 0; }
+    .mmc .middle { fill: #e8572f; }
+    .mmc .ripple { fill: none; stroke: #e8572f; stroke-width: 1.5; opacity: 0; }
+    .mmc .key, .mmc .middle, .mmc .ripple { transform-box: fill-box; transform-origin: center; }
+    .product:hover .mmc .key, .product:focus-visible .mmc .key { animation: fn 2.6s ease-in-out infinite; }
+    .product:hover .mmc .key rect, .product:focus-visible .mmc .key rect { animation: fnShade 2.6s ease-in-out infinite; }
+    .product:hover .mmc .left, .product:focus-visible .mmc .left { animation: leftClick 2.6s ease-in-out infinite; }
+    .product:hover .mmc .middle, .product:focus-visible .mmc .middle { animation: middle 2.6s ease-in-out infinite; }
+    .product:hover .mmc .ripple, .product:focus-visible .mmc .ripple { animation: ripple 2.6s ease-out infinite; }
+    @keyframes fn { 0%, 10% { transform: none; } 16%, 72% { transform: translateY(2px); } 80%, 100% { transform: none; } }
+    @keyframes fnShade { 0%, 10% { fill: #ffffff; } 16%, 72% { fill: #e9ecf1; } 80%, 100% { fill: #ffffff; } }
+    @keyframes leftClick { 0%, 26% { opacity: 0; } 30%, 36% { opacity: 1; } 42%, 100% { opacity: 0; } }
+    @keyframes middle { 0%, 34% { transform: none; } 40%, 58% { transform: scale(1.3); } 68%, 100% { transform: none; } }
+    @keyframes ripple { 0%, 36% { transform: scale(0.8); opacity: 0; } 40% { opacity: 0.8; } 72%, 100% { transform: scale(4); opacity: 0; } }
+
+    /* Bank Card Reader: on hover, a card gives off contactless waves. */
+    .nfc { position: absolute; top: 18px; right: 22px; width: 110px; height: 60px; opacity: 0; transition: opacity 0.3s ease; }
+    .product:hover .nfc, .product:focus-visible .nfc { opacity: 1; }
+    .nfc .card { fill: #ffffff; stroke: #2fbf71; stroke-width: 1.4; }
+    .nfc .chip, .nfc .digits { fill: rgba(47, 191, 113, 0.45); }
+    .nfc .wave { fill: none; stroke: #2fbf71; stroke-width: 2.2; stroke-linecap: round; opacity: 0; }
+    .product:hover .nfc .wave, .product:focus-visible .nfc .wave { animation: wave 1.6s ease-out infinite; }
+    .product:hover .nfc .w2, .product:focus-visible .nfc .w2 { animation-delay: 0.2s; }
+    .product:hover .nfc .w3, .product:focus-visible .nfc .w3 { animation-delay: 0.4s; }
+    @keyframes wave { 0% { opacity: 0; } 20% { opacity: 1; } 70%, 100% { opacity: 0; } }
+
+    /* Twilight Struggle in Chinese, the Cuban missile crisis: on hover, DEFCON drops from 5 to 2,
+       the only time it has, and blinks there a while; DEFCON 2, then 二级戒备. */
+    .defcon { position: absolute; top: 18px; right: 22px; width: 160px; height: 62px; opacity: 0; transition: opacity 0.3s ease; }
+    .product:hover .defcon, .product:focus-visible .defcon { opacity: 1; }
+    .defcon text { font-family: var(--sans); font-weight: 700; }
+    .defcon .en { font-size: 13px; letter-spacing: 0.12em; fill: var(--text); }
+    .defcon .zh { font-size: 16px; fill: #b8392f; opacity: 0; }
+    .defcon .level { fill: #b8392f; opacity: 0; }
+    .defcon rect { fill: #e7e9ed; }
+    .defcon g text { font-size: 12px; fill: #8a8f99; text-anchor: middle; }
+    .defcon .d5 rect { fill: #e9a23b; }
+    .defcon .d5 text { fill: #ffffff; }
+    .product:hover .defcon .en, .product:focus-visible .defcon .en { animation: defconEn 4s ease infinite; }
+    .product:hover .defcon .level, .product:focus-visible .defcon .level { animation: defconLevel 4s steps(1) infinite; }
+    .product:hover .defcon .zh, .product:focus-visible .defcon .zh { animation: defconZh 4s ease infinite; }
+    .product:hover .defcon .d4 rect, .product:focus-visible .defcon .d4 rect { animation: lamp4 4s steps(1) infinite; }
+    .product:hover .defcon .d3 rect, .product:focus-visible .defcon .d3 rect { animation: lamp3 4s steps(1) infinite; }
+    .product:hover .defcon .d2 rect, .product:focus-visible .defcon .d2 rect { animation: lamp2 4s steps(1) infinite; }
+    .product:hover .defcon .d4 text, .product:focus-visible .defcon .d4 text { animation: num4 4s steps(1) infinite; }
+    .product:hover .defcon .d3 text, .product:focus-visible .defcon .d3 text { animation: num3 4s steps(1) infinite; }
+    .product:hover .defcon .d2 text, .product:focus-visible .defcon .d2 text { animation: num2 4s steps(1) infinite; }
+    @keyframes defconEn { 0%, 54% { opacity: 1; } 60%, 92% { opacity: 0; } 98%, 100% { opacity: 1; } }
+    @keyframes defconLevel { 0% { opacity: 0; } 36% { opacity: 1; } 96% { opacity: 0; } }
+    @keyframes defconZh { 0%, 56% { opacity: 0; } 64%, 92% { opacity: 1; } 98%, 100% { opacity: 0; } }
+    @keyframes lamp4 { 0% { fill: #e7e9ed; } 12% { fill: #e07a2e; } 96% { fill: #e7e9ed; } }
+    @keyframes lamp3 { 0% { fill: #e7e9ed; } 24% { fill: #d4572c; } 96% { fill: #e7e9ed; } }
+    @keyframes lamp2 { 0% { fill: #e7e9ed; } 36% { fill: #b8392f; } 44% { fill: #f3d3cf; } 48% { fill: #b8392f; } 56% { fill: #f3d3cf; } 60% { fill: #b8392f; } 68% { fill: #f3d3cf; } 72% { fill: #b8392f; } 80% { fill: #f3d3cf; } 84% { fill: #b8392f; } 96% { fill: #e7e9ed; } }
+    @keyframes num4 { 0% { fill: #8a8f99; } 12% { fill: #ffffff; } 96% { fill: #8a8f99; } }
+    @keyframes num3 { 0% { fill: #8a8f99; } 24% { fill: #ffffff; } 96% { fill: #8a8f99; } }
+    @keyframes num2 { 0% { fill: #8a8f99; } 36% { fill: #ffffff; } 96% { fill: #8a8f99; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stack .copy, .mmc, .nfc, .writing, .defcon { display: none; }
+    }
+    .product .tag { align-self: flex-start; margin: 14px 0 6px; padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; }
+    .product h3 { margin: 0 0 4px; color: var(--text); font-size: 17px; }
+    .product p { margin: 0; }
+    .product .note { margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .product .more { margin-top: auto; padding-top: 14px; color: var(--accent); font-weight: 600; font-size: 14px; }
+    @media (max-width: 720px) {
+      .grid { grid-template-columns: 1fr; }
+      .head { display: block; }
+      .head p { margin-top: 8px; }
+      .feature { display: block; padding: 22px; }
+      .writing { display: none; }
+      .feature .cta { display: inline-block; margin-top: 14px; }
+      .links { display: none; }
+      .nav .wrap { justify-content: space-between; }
+    }
+
+    footer { padding: 24px 0 40px; color: var(--muted); font-size: 13px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+    footer a { text-decoration: none; }
+    footer a:hover { color: var(--text); }
+    footer .copy { margin-right: auto; }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="wrap">
+      <a class="logo" href="./">SiuTech</a>
+      <div class="links">
+        <a href="#writing" data-t="navWriting">Writing</a>
+        <a href="#projects" data-t="navProjects">Side projects</a>
+      </div>
+      <div class="lang" role="group" aria-label="Language">
+        <span class="thumb" aria-hidden="true"></span>
+        <button type="button" data-lang="en">EN</button>
+        <button type="button" data-lang="zh">中文</button>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <canvas aria-hidden="true"></canvas>
+    <div class="wrap">
+      <h1 data-t="heroTitle">Interesting things, done with rigor.</h1>
+    </div>
+  </header>
+
+  <section id="writing">
+    <div class="wrap">
+      <div class="head reveal">
+        <h2 data-t="writingTitle">Writing</h2>
+        <p data-t="writingLead">Notes from digging into how things work.</p>
+      </div>
+      <a class="feature reveal" href="https://medium.com/@wanxiao1994">
+        <div>
+          <h3 data-t="mediumTitle">Articles on Medium</h3>
+          <p data-t="mediumText">What we dug into, how it works underneath, and what we learned along the way.</p>
+        </div>
+        <span class="writing" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+        <span class="cta" data-t="mediumCta">Read on Medium →</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <div class="head reveal">
+        <h2 data-t="projectsTitle">Side projects</h2>
+        <p data-t="projectsLead">Small tools, each doing one thing well. Free to use.</p>
+      </div>
+      <div class="grid">
+        <a class="product reveal" href="condroidlite/">
+          <span class="stack" aria-hidden="true">
+            <img class="copy c3" src="assets/condroid.svg" alt="">
+            <img class="copy c2" src="assets/condroid.svg" alt="">
+            <img class="copy c1" src="assets/condroid.svg" alt="">
+            <img class="main" src="assets/condroid.svg" alt="">
+          </span>
+          <span class="tag">Android</span>
+          <h3>Condroid</h3>
+          <p data-t="condroidText">Run several copies of your Android apps, in virtual spaces or the work profile.</p>
+          <p class="note" data-t="condroidNote">The public release is Condroid Lite, with some features removed.</p>
+          <span class="more" data-t="more">Learn more →</span>
+        </a>
+        <a class="product reveal" href="macmiddleclick/" style="transition-delay: 0.08s">
+          <img src="assets/macmiddleclick.png" alt="">
+          <svg class="mmc" viewBox="0 0 124 64" aria-hidden="true">
+            <g class="key">
+              <rect x="2" y="16" width="36" height="32" rx="8"/>
+              <text x="20" y="37">fn</text>
+            </g>
+            <text class="plus" x="50" y="37">+</text>
+            <rect class="body" x="68" y="3" width="38" height="58" rx="19"/>
+            <path class="left" d="M87 3.5 A18.5 18.5 0 0 0 68.5 22 V26 H87 Z"/>
+            <line class="split" x1="87" y1="3" x2="87" y2="26"/>
+            <line class="split" x1="68" y1="26" x2="106" y2="26"/>
+            <circle class="ripple" cx="87" cy="17" r="5"/>
+            <rect class="middle" x="84" y="11" width="6" height="12" rx="3"/>
+          </svg>
+          <span class="tag">macOS</span>
+          <h3>MacMiddleClick</h3>
+          <p data-t="mmcText">Hold Fn and click to middle-click on your Mac, with the trackpad or any mouse.</p>
+          <span class="more" data-t="more">Learn more →</span>
+        </a>
+        <a class="product reveal" href="apilab/bankcard/" style="transition-delay: 0.16s">
+          <img src="assets/apilab.png" alt="">
+          <svg class="nfc" viewBox="0 0 110 60" aria-hidden="true">
+            <rect class="card" x="4" y="12" width="56" height="36" rx="6"/>
+            <rect class="chip" x="11" y="20" width="11" height="8" rx="2"/>
+            <rect class="digits" x="11" y="37" width="40" height="2.5" rx="1"/>
+            <path class="wave w1" d="M68 22 a10 10 0 0 1 0 16"/>
+            <path class="wave w2" d="M75 16 a17 17 0 0 1 0 28"/>
+            <path class="wave w3" d="M82 10 a24 24 0 0 1 0 40"/>
+          </svg>
+          <span class="tag">Android</span>
+          <h3 data-t="cardName">Bank Card Reader</h3>
+          <p data-t="cardText">Hold a bank card to your phone to read its number and expiry date over NFC.</p>
+          <p class="note" data-t="cardNote">A feature of APILab.</p>
+          <span class="more" data-t="more">Learn more →</span>
+        </a>
+        <a class="product reveal" href="https://github.com/WonShaw/TwilightStruggle_CN" style="transition-delay: 0.24s">
+          <img src="assets/twilight-cn.svg" alt="">
+          <svg class="defcon" viewBox="0 0 160 62" aria-hidden="true">
+            <text class="en" x="8" y="18">DEFCON<tspan class="level"> 2</tspan></text>
+            <text class="zh" x="8" y="19">二级戒备</text>
+              <g class="d5"><rect x="8" y="30" width="24" height="24" rx="5"/><text x="20" y="46.5">5</text></g>
+              <g class="d4"><rect x="38" y="30" width="24" height="24" rx="5"/><text x="50" y="46.5">4</text></g>
+              <g class="d3"><rect x="68" y="30" width="24" height="24" rx="5"/><text x="80" y="46.5">3</text></g>
+              <g class="d2"><rect x="98" y="30" width="24" height="24" rx="5"/><text x="110" y="46.5">2</text></g>
+              <g class="d1"><rect x="128" y="30" width="24" height="24" rx="5"/><text x="140" y="46.5">1</text></g>
+          </svg>
+          <span class="tag">macOS</span>
+          <h3 data-t="tsName">Twilight Struggle in Chinese</h3>
+          <p data-t="tsText">An unofficial Chinese translation of Twilight Struggle on Steam for Mac.</p>
+          <span class="more" data-t="tsMore">View on GitHub →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span class="copy">© SiuTech</span>
+      <a href="https://medium.com/@wanxiao1994">Medium</a>
+      <a href="https://github.com/WonShaw">GitHub</a>
+      <a href="tools/" data-t="tools">Tools</a>
+    </div>
+  </footer>
+
+  <script src="assets/lang-sweep.js"></script>
+  <script>
+    const T = {
+      en: {
+        navWriting: 'Writing', navProjects: 'Side projects',
+        heroTitle: 'Interesting things, done with rigor.',
+        writingTitle: 'Writing', writingLead: 'Notes from digging into how things work.',
+        mediumTitle: 'Articles on Medium',
+        mediumText: 'What we dug into, how it works underneath, and what we learned along the way.',
+        mediumCta: 'Read on Medium →',
+        projectsTitle: 'Side projects', projectsLead: 'Small tools, each doing one thing well. Free to use.',
+        mmcText: 'Hold Fn and click to middle-click on your Mac, with the trackpad or any mouse.',
+        condroidText: 'Run several copies of your Android apps, in virtual spaces or the work profile.',
+        condroidNote: 'The public release is Condroid Lite, with some features removed.',
+        cardName: 'Bank Card Reader',
+        cardText: 'Hold a bank card to your phone to read its number and expiry date over NFC.',
+        cardNote: 'A feature of APILab.',
+        tsName: 'Twilight Struggle in Chinese',
+        tsText: 'An unofficial Chinese translation of Twilight Struggle on Steam for Mac.',
+        tsMore: 'View on GitHub →',
+        more: 'Learn more →', tools: 'Tools',
+      },
+      zh: {
+        navWriting: '文章', navProjects: '小作品',
+        heroTitle: '以严谨的态度做有趣的事情。',
+        writingTitle: '技术文章', writingLead: '折腾技术时写下的东西。',
+        mediumTitle: 'Medium 上的文章',
+        mediumText: '记录我们折腾过的东西：底层是怎么运作的，以及过程中学到了什么。',
+        mediumCta: '去 Medium 阅读 →',
+        projectsTitle: '小作品', projectsLead: '小工具，每个只把一件事做好。免费使用。',
+        mmcText: '在 Mac 上按住 Fn 点一下，就是鼠标中键，触摸板和鼠标都能用。',
+        condroidText: '在 Android 上多开应用，支持虚拟空间和工作资料两种方式。',
+        condroidNote: '公开发布的是 Condroid Lite，裁剪了部分功能。',
+        cardName: '读取银行卡号',
+        cardText: '把银行卡贴在手机背面，通过 NFC 读出卡号和有效期。',
+        cardNote: 'APILab 中的一个功能。',
+        tsName: '冷战热斗 macOS 汉化',
+        tsText: 'Steam 版《冷战热斗》macOS 的非官方汉化。',
+        tsMore: '在 GitHub 查看 →',
+        more: '了解更多 →', tools: '小工具',
+      },
+    };
+
+    function pick() {
+      const saved = localStorage.getItem('lang');
+      if (saved && T[saved]) return saved;
+      return (navigator.languages || [navigator.language]).some(l => /^zh/i.test(l)) ? 'zh' : 'en';
+    }
+
+    function apply(lang) {
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T[lang][el.dataset.t]; });
+      document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+      moveThumb(lang);
+    }
+
+    // The thumb under the language picked.
+    function moveThumb(lang) {
+      const b = document.querySelector(`.lang button[data-lang="${lang}"]`);
+      const thumb = document.querySelector('.lang .thumb');
+      thumb.style.left = b.offsetLeft + 'px';
+      thumb.style.width = b.offsetWidth + 'px';
+    }
+
+    let current = null;
+    document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => {
+      const lang = b.dataset.lang;
+      if (lang === current) return;
+      current = lang;
+      localStorage.setItem('lang', lang);
+      moveThumb(lang);
+      document.querySelectorAll('.lang button').forEach(x => x.setAttribute('aria-pressed', x.dataset.lang === lang));
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+      langSweep(key => T[lang][key], () => apply(lang));
+    }));
+    current = pick();
+    // Placed before it can slide, so that the page doesn't open with the thumb moving in.
+    document.querySelector('.lang .thumb').style.transition = 'none';
+    apply(current);
+    requestAnimationFrame(() => requestAnimationFrame(() => { document.querySelector('.lang .thumb').style.transition = ''; }));
+
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Sections and cards: shown as they scroll into view.
+    const reveal = new IntersectionObserver(entries => entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('shown'); reveal.unobserve(e.target); }
+    }), { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => reveal.observe(el));
+
+    // The hero: slow waves of thin lines, drawn while it is on screen.
+    (() => {
+      const hero = document.querySelector('.hero');
+      const canvas = hero.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const LINES = 16;
+      let w = 0, h = 0, running = false, visible = true, start = performance.now();
+
+      function size() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = hero.clientWidth; h = hero.clientHeight;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function draw(t) {
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < LINES; i++) {
+          const k = i / (LINES - 1);
+          const base = h * (0.12 + 0.8 * k);
+          const amp = 10 + 22 * Math.sin(Math.PI * k);
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 8) {
+            const y = base
+              + amp * Math.sin(x * 0.006 + t * 0.00035 + i * 0.45)
+              + amp * 0.5 * Math.sin(x * 0.013 - t * 0.0005 + i * 0.9);
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = `rgba(47, 110, 88, ${0.12 + 0.2 * Math.sin(Math.PI * k)})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+      }
+
+      function frame(now) {
+        if (!running) return;
+        draw(now - start);
+        requestAnimationFrame(frame);
+      }
+
+      function update() {
+        const go = !still && visible && !document.hidden;
+        if (go && !running) { running = true; requestAnimationFrame(frame); }
+        if (!go) running = false;
+      }
+
+      size();
+      draw(0);
+      new ResizeObserver(() => { size(); draw(performance.now() - start); }).observe(hero);
+      new IntersectionObserver(([e]) => { visible = e.isIntersecting; update(); }).observe(hero);
+      document.addEventListener('visibilitychange', update);
+      update();
+    })();
+  </script>
+</body>
+</html>
