@@ -108,6 +108,38 @@
     .product:hover .c3, .product:focus-visible .c3 { animation-delay: 1s; }
     @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
 
+    /* Agentector: on hover, a page opens, and as it loads a scan goes over it, brackets close in and the
+       agent is named, before it has done anything: Muse Agent's cloud browser, in-app browser, then its
+       Chrome extension. */
+    .probe { position: absolute; top: 18px; right: 22px; width: 170px; height: 64px; opacity: 0; transition: opacity 0.3s ease; }
+    .product:hover .probe, .product:focus-visible .probe { opacity: 1; }
+    .probe .window { fill: #ffffff; stroke: #d6dae1; stroke-width: 1.2; }
+    .probe .bar { stroke: #e3e6eb; stroke-width: 1.2; }
+    .probe .dot { fill: #dfe2e8; }
+    .probe .text { fill: #e9ecf0; }
+    .probe .load { fill: #2b3446; transform-box: fill-box; transform-origin: left; transform: scaleX(0); }
+    .probe .scan { stroke: #4f8fd6; stroke-width: 1.5; opacity: 0; }
+    .probe .frame { fill: none; stroke: #e5534b; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .probe .label { opacity: 0; }
+    .probe .label rect { fill: #e5534b; stroke: #ffffff; stroke-width: 1.5; }
+    .probe .label text { font: 600 9px var(--sans); fill: #ffffff; text-anchor: middle; opacity: 0; }
+    .product:hover .probe .content, .product:focus-visible .probe .content { animation: pageIn 2s ease infinite; }
+    .product:hover .probe .load, .product:focus-visible .probe .load { animation: pageLoad 2s ease-out infinite; }
+    .product:hover .probe .scan, .product:focus-visible .probe .scan { animation: scan 2s ease-in-out infinite; }
+    .product:hover .probe .frame, .product:focus-visible .probe .frame { animation: caught 2s ease-out infinite; }
+    .product:hover .probe .label, .product:focus-visible .probe .label { animation: named 2s ease infinite; }
+    .product:hover .probe .t1, .product:focus-visible .probe .t1 { animation: name1 6s steps(1) infinite; }
+    .product:hover .probe .t2, .product:focus-visible .probe .t2 { animation: name2 6s steps(1) infinite; }
+    .product:hover .probe .t3, .product:focus-visible .probe .t3 { animation: name3 6s steps(1) infinite; }
+    @keyframes pageIn { 0%, 8% { opacity: 0; } 24%, 88% { opacity: 1; } 96%, 100% { opacity: 0; } }
+    @keyframes pageLoad { 0% { transform: scaleX(0); opacity: 1; } 24% { transform: scaleX(1); opacity: 1; } 32%, 100% { transform: scaleX(1); opacity: 0; } }
+    @keyframes scan { 0%, 22% { opacity: 0; transform: none; } 26% { opacity: 0.8; } 50% { opacity: 0.8; transform: translateY(44px); } 56%, 100% { opacity: 0; transform: translateY(44px); } }
+    @keyframes caught { 0%, 48% { opacity: 0; transform: scale(1.1); } 56%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
+    @keyframes named { 0%, 52% { opacity: 0; transform: translateY(3px); } 60%, 88% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
+    @keyframes name1 { 0% { opacity: 1; } 33.33% { opacity: 0; } }
+    @keyframes name2 { 0% { opacity: 0; } 33.33% { opacity: 1; } 66.66% { opacity: 0; } }
+    @keyframes name3 { 0% { opacity: 0; } 66.66% { opacity: 1; } }
+
     /* MacMiddleClick: on hover, fn goes down, the left button clicks, and the middle one lights up. */
     .mmc { position: absolute; top: 18px; right: 22px; width: 124px; height: 64px; opacity: 0; transition: opacity 0.3s ease; }
     .product:hover .mmc, .product:focus-visible .mmc { opacity: 1; }
@@ -174,7 +206,7 @@
     @keyframes num2 { 0% { fill: #8a8f99; } 36% { fill: #ffffff; } 96% { fill: #8a8f99; } }
 
     @media (prefers-reduced-motion: reduce) {
-      .stack .copy, .mmc, .nfc, .writing, .defcon { display: none; }
+      .stack .copy, .mmc, .nfc, .writing, .defcon, .probe { display: none; }
     }
     .product .tag { align-self: flex-start; margin: 14px 0 6px; padding: 1px 9px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; }
     .product h3 { margin: 0 0 4px; color: var(--text); font-size: 17px; }
@@ -259,7 +291,35 @@
           <p class="note" data-t="condroidNote">The public release is Condroid Lite, with some features removed.</p>
           <span class="more" data-t="more">Learn more →</span>
         </a>
-        <a class="product reveal" href="macmiddleclick/" style="transition-delay: 0.08s">
+        <a class="product reveal" href="https://agentector.siutech.workers.dev/" style="transition-delay: 0.08s">
+          <img src="assets/agentector.svg" alt="">
+          <svg class="probe" viewBox="0 0 170 64" aria-hidden="true">
+            <rect class="window" x="1" y="1" width="168" height="62" rx="7"/>
+            <line class="bar" x1="1" y1="13" x2="169" y2="13"/>
+            <circle class="dot" cx="8" cy="7" r="2"/><circle class="dot" cx="15" cy="7" r="2"/><circle class="dot" cx="22" cy="7" r="2"/>
+            <rect class="load" x="1" y="12.4" width="168" height="1.6"/>
+            <g class="content">
+              <rect class="text" x="12" y="20" width="58" height="4" rx="2"/>
+              <rect class="text" x="12" y="30" width="96" height="3" rx="1.5"/>
+              <rect class="text" x="12" y="38" width="80" height="3" rx="1.5"/>
+              <rect class="text" x="12" y="46" width="104" height="3" rx="1.5"/>
+            </g>
+            <line class="scan" x1="2" y1="15" x2="168" y2="15"/>
+            <path class="frame" d="M6 25V18H13M157 18H164V25M164 52V59H157M13 59H6V52"/>
+            <g class="label">
+              <rect x="44" y="30" width="82" height="16" rx="8"/>
+              <text class="t1" x="85" y="41">Muse · Cloud</text>
+              <text class="t2" x="85" y="41">Muse · In-App</text>
+              <text class="t3" x="85" y="41">Muse · Extension</text>
+            </g>
+          </svg>
+          <span class="tag">Web</span>
+          <h3>Agentector</h3>
+          <p data-t="agentText">Tells AI agents from people when they visit a web page.</p>
+          <p class="note" data-t="agentNote">The demo detects Muse Agent in its cloud browser, in-app browser and Chrome extension.</p>
+          <span class="more" data-t="agentMore">Try the demo →</span>
+        </a>
+        <a class="product reveal" href="macmiddleclick/" style="transition-delay: 0.16s">
           <img src="assets/macmiddleclick.png" alt="">
           <svg class="mmc" viewBox="0 0 124 64" aria-hidden="true">
             <g class="key">
@@ -279,7 +339,7 @@
           <p data-t="mmcText">Hold Fn and click to middle-click on your Mac, with the trackpad or any mouse.</p>
           <span class="more" data-t="more">Learn more →</span>
         </a>
-        <a class="product reveal" href="apilab/bankcard/" style="transition-delay: 0.16s">
+        <a class="product reveal" href="apilab/bankcard/" style="transition-delay: 0.24s">
           <img src="assets/apilab.png" alt="">
           <svg class="nfc" viewBox="0 0 110 60" aria-hidden="true">
             <rect class="card" x="4" y="12" width="56" height="36" rx="6"/>
@@ -295,7 +355,7 @@
           <p class="note" data-t="cardNote">A feature of APILab.</p>
           <span class="more" data-t="more">Learn more →</span>
         </a>
-        <a class="product reveal" href="https://github.com/WonShaw/TwilightStruggle_CN" style="transition-delay: 0.24s">
+        <a class="product reveal" href="https://github.com/WonShaw/TwilightStruggle_CN" style="transition-delay: 0.32s">
           <img src="assets/twilight-cn.svg" alt="">
           <svg class="defcon" viewBox="0 0 160 62" aria-hidden="true">
             <text class="en" x="8" y="18">DEFCON<tspan class="level"> 2</tspan></text>
@@ -321,6 +381,7 @@
       <a href="https://medium.com/@wanxiao1994">Medium</a>
       <a href="https://github.com/WonShaw">GitHub</a>
       <a href="tools/" data-t="tools">Tools</a>
+      <a href="mailto:siutech.apilab@gmail.com"><span data-t="contact">Contact</span> siutech.apilab@gmail.com</a>
     </div>
   </footer>
 
@@ -338,13 +399,16 @@
         mmcText: 'Hold Fn and click to middle-click on your Mac, with the trackpad or any mouse.',
         condroidText: 'Run several copies of your Android apps, in virtual spaces or the work profile.',
         condroidNote: 'The public release is Condroid Lite, with some features removed.',
+        agentText: 'Tells AI agents from people when they visit a web page.',
+        agentNote: 'The demo detects Muse Agent in its cloud browser, in-app browser and Chrome extension.',
+        agentMore: 'Try the demo →',
         cardName: 'Bank Card Reader',
         cardText: 'Hold a bank card to your phone to read its number and expiry date over NFC.',
         cardNote: 'A feature of APILab.',
         tsName: 'Twilight Struggle in Chinese',
         tsText: 'An unofficial Chinese translation of Twilight Struggle on Steam for Mac.',
         tsMore: 'View on GitHub →',
-        more: 'Learn more →', tools: 'Tools',
+        more: 'Learn more →', tools: 'Tools', contact: 'Contact',
       },
       zh: {
         navWriting: '文章', navProjects: '小作品',
@@ -357,13 +421,16 @@
         mmcText: '在 Mac 上按住 Fn 点一下，就是鼠标中键，触摸板和鼠标都能用。',
         condroidText: '在 Android 上多开应用，支持虚拟空间和工作资料两种方式。',
         condroidNote: '公开发布的是 Condroid Lite，裁剪了部分功能。',
+        agentText: '识别访问网页的是 AI Agent 还是真人。',
+        agentNote: '演示页面可检测 Muse Agent，覆盖云端浏览器、App 内浏览器和 Chrome 扩展。',
+        agentMore: '查看演示 →',
         cardName: '读取银行卡号',
         cardText: '把银行卡贴在手机背面，通过 NFC 读出卡号和有效期。',
         cardNote: 'APILab 中的一个功能。',
         tsName: '冷战热斗 macOS 汉化',
         tsText: 'Steam 版《冷战热斗》macOS 的非官方汉化。',
         tsMore: '在 GitHub 查看 →',
-        more: '了解更多 →', tools: '小工具',
+        more: '了解更多 →', tools: '小工具', contact: '联系我们',
       },
     };
 
